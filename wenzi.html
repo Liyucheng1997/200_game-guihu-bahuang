@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>凡尘仙途 · 水墨修仙</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 开局：角色创建 -->
+<div id="creation" class="overlay">
+  <div class="creation-card ink-panel">
+    <h1 class="game-title">凡尘仙途</h1>
+    <p class="subtitle">一介凡人，踏入仙门。修炼、奇遇、突破，问道长生。</p>
+    <div class="creation-row">
+      <label>道号</label>
+      <input id="c-name" type="text" maxlength="8" placeholder="无名散修">
+    </div>
+    <div class="creation-row">
+      <label>性别</label>
+      <div class="gender-pick">
+        <button id="c-male" class="gender-btn active">男修</button>
+        <button id="c-female" class="gender-btn">女修</button>
+      </div>
+    </div>
+    <div class="creation-row roll-box">
+      <div id="c-roll"></div>
+      <button id="c-reroll" class="btn small">☯ 重测根骨</button>
+    </div>
+    <button id="c-start" class="btn primary big">踏 上 仙 途</button>
+    <p id="c-inherit" class="inherit-tip"></p>
+  </div>
+</div>
+
+<!-- 主界面 -->
+<div id="game" class="hidden">
+  <aside id="sidebar" class="ink-panel">
+    <div class="portrait-box">
+      <img id="p-portrait" src="" alt="">
+      <div class="portrait-fallback">修</div>
+    </div>
+    <h2 id="p-name">—</h2>
+    <div id="p-realm" class="realm-badge">练气一层</div>
+
+    <div class="bar-group">
+      <div class="bar-label"><span>修为</span><span id="t-exp">0 / 0</span></div>
+      <div class="bar"><div id="b-exp" class="bar-fill exp"></div></div>
+      <div class="bar-label"><span>气血</span><span id="t-hp">0 / 0</span></div>
+      <div class="bar"><div id="b-hp" class="bar-fill hp"></div></div>
+      <div class="bar-label"><span>寿元</span><span id="t-life">0 / 0</span></div>
+      <div class="bar"><div id="b-life" class="bar-fill life"></div></div>
+    </div>
+
+    <ul class="stat-list">
+      <li><span>灵根</span><b id="s-linggen">—</b></li>
+      <li><span>悟性</span><b id="s-wuxing">—</b></li>
+      <li><span>战力</span><b id="s-power">—</b></li>
+      <li><span>功法</span><b id="s-tech">—</b></li>
+      <li><span>灵石</span><b id="s-stone">0</b></li>
+    </ul>
+
+    <div class="side-btns">
+      <button class="btn small" id="btn-bag">背 包</button>
+      <button class="btn small" id="btn-techs">功 法</button>
+      <button class="btn small" id="btn-shop">坊 市</button>
+      <button class="btn small danger" id="btn-reset">重入轮回</button>
+    </div>
+  </aside>
+
+  <main id="stage">
+    <div id="scene" class="ink-panel">
+      <div id="scene-art">
+        <img id="scene-img" src="" alt="">
+        <div id="scene-caption"></div>
+      </div>
+      <div id="log"></div>
+    </div>
+    <div id="actions" class="ink-panel">
+      <button class="btn act" id="act-cultivate">打坐修炼<small>三月</small></button>
+      <button class="btn act" id="act-seclude3">闭关<small>三年</small></button>
+      <button class="btn act" id="act-seclude10">闭关<small>十年</small></button>
+      <button class="btn act" id="act-explore">外出探索<small>六月</small></button>
+      <button class="btn act gold" id="act-breakthrough">境界突破<small>修为圆满可用</small></button>
+    </div>
+  </main>
+</div>
+
+<!-- 通用弹窗 -->
+<div id="modal" class="overlay hidden">
+  <div class="modal-card ink-panel">
+    <div id="m-art"><img id="m-img" src="" alt=""></div>
+    <h3 id="m-title"></h3>
+    <div id="m-body"></div>
+    <div id="m-choices"></div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

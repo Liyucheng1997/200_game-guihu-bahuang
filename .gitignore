@@ -1,0 +1,4 @@
+docs/codex_result*.txt
+.claude/scheduled_tasks.lock
+__pycache__/
+*.pyc
