@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>凡尘仙途 · 水墨修仙 ARPG</title>
+<style>
+  :root {
+    --paper: #f2ecdf; --ink: #2c2a26; --ink-light: #5a554b;
+    --cinnabar: #a33c2f; --azure: #4f7a7b; --gold: #9a7b2d;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "KaiTi", "STKaiti", "楷体", "Noto Serif SC", serif;
+    background: linear-gradient(180deg, #efe9da, #cfc3a8);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink);
+  }
+  #wrap { position: relative; }
+  canvas {
+    display: block;
+    background: var(--paper);
+    border: 1px solid rgba(44,42,38,.45);
+    border-radius: 6px;
+    box-shadow: 0 6px 30px rgba(40,35,25,.35);
+    max-width: 98vw; max-height: 96vh;
+  }
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(242,236,223,.88);
+    border-radius: 6px;
+    text-align: center;
+    z-index: 5;
+  }
+  .overlay.hidden { display: none; }
+  .overlay h1 { font-size: 52px; letter-spacing: 16px; text-indent: 16px; margin-bottom: 8px; }
+  .overlay h2 { font-size: 34px; letter-spacing: 8px; margin-bottom: 10px; }
+  .overlay p { font-size: 16px; line-height: 2; color: var(--ink-light); }
+  .overlay .hl { color: var(--cinnabar); font-weight: 700; }
+  .btn {
+    font-family: inherit; font-size: 18px; letter-spacing: 4px;
+    padding: 10px 34px; margin-top: 18px;
+    background: var(--ink); color: var(--paper);
+    border: none; border-radius: 4px; cursor: pointer;
+  }
+  .btn:hover { background: var(--cinnabar); }
+  .gender-row { display: flex; gap: 16px; margin-top: 14px; }
+  .gender-row .btn { margin-top: 0; background: transparent; color: var(--ink); border: 1px solid rgba(44,42,38,.5); }
+  .gender-row .btn.active, .gender-row .btn:hover { background: var(--ink); color: var(--paper); }
+  .keys { margin-top: 16px; font-size: 15px; color: var(--ink-light); line-height: 2.1; }
+  .keys b { display: inline-block; min-width: 88px; color: var(--ink); }
+  kbd {
+    font-family: inherit; padding: 1px 8px; border: 1px solid rgba(44,42,38,.45);
+    border-radius: 4px; background: rgba(255,255,255,.6); font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv" width="960" height="600"></canvas>
+
+  <div id="start" class="overlay">
+    <h1>凡尘仙途</h1>
+    <p>水墨修仙 · 动作篇 —— 斩妖兽，凝修为，破境飞升</p>
+    <div class="gender-row">
+      <button id="pick-male" class="btn active">男 修</button>
+      <button id="pick-female" class="btn">女 修</button>
+    </div>
+    <div class="keys">
+      <b>移动</b><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 或方向键<br>
+      <b>攻击</b><kbd>J</kbd> 三连斩（第三段重击）<br>
+      <b>闪避</b><kbd>K</kbd> 疾遁（无敌帧）<br>
+      <b>剑气</b><kbd>L</kbd> 御剑诀（筑基后解锁，耗灵力）<br>
+      <b>暂停</b><kbd>P</kbd>
+    </div>
+    <button id="btn-start" class="btn">入 山 斩 妖</button>
+    <p style="margin-top:10px;font-size:13px">另有文字放置版：<a href="wenzi.html" style="color:var(--azure)">凡尘仙途·文字篇</a></p>
+  </div>
+
+  <div id="dead" class="overlay hidden">
+    <h2>身死道消</h2>
+    <p id="dead-stats"></p>
+    <p style="font-size:14px">真灵不灭，来世传承犹在（攻击永久小幅提升）</p>
+    <button id="btn-retry" class="btn">重 入 轮 回</button>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <h2>暂 停</h2>
+    <p>按 <kbd>P</kbd> 继续修行</p>
+  </div>
+</div>
+<script src="arpg.js"></script>
+</body>
+</html>

@@ -36,6 +36,12 @@ const expNeed = lv => Math.floor(60 * Math.pow(1.28, lv));
 
 /* ---------- 素材 ---------- */
 const IMGS = {};
+// 源图透明边距较大；以实际画面边界绘制，保持脚底与碰撞位置一致。
+const SPRITE_BOUNDS = {
+  playerM: [169, 71, 729, 1091], playerF: [201, 74, 704, 1095],
+  wolf: [104, 184, 1054, 818], tiger: [69, 122, 1122, 928],
+  snake: [132, 62, 1000, 1078], boss: [136, 97, 974, 1038],
+};
 const IMG_LIST = {
   playerM: "assets/sprite_player_male.png",
   playerF: "assets/sprite_player_female.png",
@@ -122,10 +128,14 @@ let paused = false;
 window.addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
   keys[k] = true;
-  if (k === "p" && G.state === "play") togglePause();
+  if (k === "p" && !e.repeat && G.state === "play") togglePause();
   if (["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)) e.preventDefault();
 });
 window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+window.addEventListener("blur", () => {
+  for (const k of Object.keys(keys)) keys[k] = false;
+  if (G.state === "play" && !paused) togglePause();
+});
 function axis() {
   let x = 0, y = 0;
   if (keys["a"] || keys["arrowleft"]) x -= 1;
@@ -216,6 +226,7 @@ function spawnEnemy(type, mult) {
 }
 function startWave() {
   G.wave++;
+  if (window.Campaign) { window.Campaign.spawnWave(G.wave); return; }
   const n = G.wave;
   const mult = 1 + (n - 1) * 0.18;
   if (n % 5 === 0) {
@@ -252,6 +263,7 @@ function toast(text, color = "#2c2a26") { toastMsg = { text, color, t: 0, life: 
 /* ---------- 攻击判定 ---------- */
 function playerSlash() {
   if (P.attackT > 0 || P.dashT > 0) return;
+  if (window.Campaign) window.Campaign.aim();
   P.comboTimer = 0.55;
   P.combo = (P.combo % 3) + 1;
   const heavy = P.combo === 3;
@@ -307,10 +319,13 @@ function killEnemy(e) {
 }
 
 function castSkill() {
-  if (P.realm < SKILL_UNLOCK_REALM) { toast("御剑诀需筑基后方可施展", "#9a7b2d"); return; }
+  if (P.skillCd > 0) return;
+  if (!window.Campaign && P.realm < SKILL_UNLOCK_REALM) { toast("御剑诀需筑基后方可施展", "#9a7b2d"); return; }
   if (P.mp < 30) { toast("灵力不足", "#4f7a7b"); return; }
   if (P.attackT > 0.1) return;
   P.mp -= 30;
+  P.skillCd = window.Campaign ? 1.3 : 0.5;
+  if (window.Campaign) { window.Campaign.aim(); window.Campaign.cast(); return; }
   projectiles.push({
     kind: "sword", x: P.x, y: P.y, ang: P.facing,
     speed: 520, r: 26, dmg: pAtk() * 2.3, life: 1.1, t: 0, hit: new Set(),
@@ -321,6 +336,7 @@ function castSkill() {
 
 function hurtPlayer(dmg, fromX, fromY) {
   if (P.invuln > 0 || P.dashT > 0 || G.state !== "play") return;
+  dmg *= P.damageTaken || 1;
   P.hp -= dmg;
   P.invuln = 0.7;
   P.hurtT = 0.25;
@@ -335,6 +351,7 @@ function hurtPlayer(dmg, fromX, fromY) {
   if (P.hp <= 0) playerDie();
 }
 function playerDie() {
+  if (window.Campaign) { window.Campaign.finish(false); return; }
   const m = meta();
   m.deaths++;
   m.bestWave = Math.max(m.bestWave, G.wave);
@@ -346,6 +363,7 @@ function playerDie() {
 }
 
 function gainExp(v) {
+  if (window.Campaign) { P.exp += v; return; }
   P.exp += v;
   while (P.exp >= expNeed(P.realm) && P.realm < REALM_NAMES.length - 1) {
     P.exp -= expNeed(P.realm);
@@ -376,6 +394,7 @@ function update(dt) {
   P.comboTimer -= dt; if (P.comboTimer <= 0) P.combo = 0;
   P.invuln -= dt; P.hurtT -= dt;
   P.dashCd -= dt;
+  P.skillCd = Math.max(0, (P.skillCd || 0) - dt);
   P.mp = clamp(P.mp + 14 * dt, 0, P.mpMax);
 
   if (P.dashT > 0) {
@@ -413,6 +432,12 @@ function update(dt) {
 
   /* --- 敌人 --- */
   for (const e of enemies) {
+    if (e.hp <= 0) continue;
+    if (window.Campaign && e.type === "boss" && !e.enraged && e.hp < e.hpMax * .5) {
+      e.enraged = true; e.speed *= 1.2; e.dmg *= 1.15;
+      toast("妖王震怒 · 注意闪避蓄力冲锋", "#a33c2f");
+      inkSplash(e.x, e.y, 25, "#a33c2f", 260);
+    }
     e.flashT -= dt;
     // 击退衰减
     e.x = clamp(e.x + e.knbX * dt, -60, W + 60);
@@ -437,7 +462,7 @@ function update(dt) {
       }
       if (dToP < e.atkRange) { e.state = "tel"; e.stateT = 0; e.telAng = angTo(e.x, e.y, P.x, P.y); e.telX = P.x; e.telY = P.y; }
     } else if (e.state === "tel") {
-      const telDur = e.type === "boss" ? 0.7 : 0.45;
+      const telDur = e.type === "boss" ? (e.enraged ? 0.55 : 0.7) : 0.45;
       if (e.stateT >= telDur) {
         e.state = "atk"; e.stateT = 0;
         if (e.type === "snake") {
@@ -455,6 +480,7 @@ function update(dt) {
       const rr = e.r + P.r;
       if (dist2(e.x, e.y, P.x, P.y) < rr * rr) {
         hurtPlayer(e.dmg, e.x, e.y);
+        if (G.state !== "play") return;
         e.state = "rec"; e.stateT = 0;
       }
       if (e.stateT >= dur) { e.state = "rec"; e.stateT = 0; }
@@ -468,7 +494,10 @@ function update(dt) {
   if (enemies.length === 0 && G.state === "play") {
     if (G.waveRest <= 0) G.waveRest = G.wave === 0 ? 0.5 : 3.5;
     G.waveRest -= dt;
-    if (G.waveRest <= 0) { startWave(); G.waveRest = 0; }
+    if (G.waveRest <= 0) {
+      if (window.Campaign && G.wave >= window.Campaign.waveCount()) { window.Campaign.finish(true); return; }
+      startWave(); G.waveRest = 0;
+    }
   }
 
   /* --- 投射物 --- */
@@ -495,7 +524,7 @@ function update(dt) {
       if (rnd() < 0.5) particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, r: 4, life: 0.25, t: 0, color: "rgba(79,122,123,0.45)" });
     } else if (p.kind === "venom") {
       const rr = p.r + P.r;
-      if (dist2(p.x, p.y, P.x, P.y) < rr * rr) { hurtPlayer(p.dmg, p.x, p.y); p.life = 0; }
+      if (dist2(p.x, p.y, P.x, P.y) < rr * rr) { hurtPlayer(p.dmg, p.x, p.y); p.life = 0; if (G.state !== "play") return; }
     }
   }
   projectiles = projectiles.filter(p => p.t < p.life && p.x > -60 && p.x < W + 60 && p.y > -60 && p.y < H + 60);
@@ -544,9 +573,10 @@ function drawSprite(imgKey, x, y, size, flip, rot = 0, alpha = 1) {
   if (flip) ctx.scale(-1, 1);
   ctx.globalAlpha = alpha;
   if (im) {
-    const ratio = im.height / im.width;
+    const crop = SPRITE_BOUNDS[imgKey] || [0, 0, im.width, im.height];
+    const ratio = crop[3] / crop[2];
     const w = size, h = size * ratio;
-    ctx.drawImage(im, -w / 2, -h * 0.78, w, h);
+    ctx.drawImage(im, ...crop, -w / 2, -h * 0.92, w, h);
   } else {
     // 兜底：水墨团
     ctx.fillStyle = "rgba(44,42,38,0.75)";
@@ -564,6 +594,7 @@ function draw() {
   ctx.fillStyle = "#f2ecdf";
   ctx.fillRect(-20, -20, W + 40, H + 40);
   if (groundPattern) { ctx.fillStyle = groundPattern; ctx.fillRect(-20, -20, W + 40, H + 40); }
+  if (window.Campaign) window.Campaign.drawScene(ctx);
   // 场地边界（水墨描边）
   ctx.strokeStyle = "rgba(44,42,38,0.35)";
   ctx.lineWidth = 3;
@@ -646,6 +677,12 @@ function draw() {
 function drawEnemy(e) {
   // 预警
   if (e.state === "tel") {
+    if (e.type !== "snake") {
+      ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.telAng);
+      ctx.fillStyle = "rgba(163,60,47,0.12)";
+      ctx.fillRect(0, -e.r, e.type === "boss" ? 190 : 120, e.r * 2);
+      ctx.restore();
+    }
     ctx.strokeStyle = "rgba(163,60,47,0.55)";
     ctx.lineWidth = 2 + Math.sin(G.time * 20) * 1;
     if (e.type === "snake") {
@@ -690,7 +727,7 @@ function drawPlayer() {
     rot = (P.flip ? -1 : 1) * Math.sin(prog * Math.PI) * (P.attackArc.heavy ? 0.5 : 0.3);
   }
   const blink = P.invuln > 0 && Math.floor(G.time * 14) % 2 === 0 && P.dashT <= 0;
-  drawSprite(imgKey, P.x, P.y + bob, 56, P.flip, rot, blink ? 0.35 : 1);
+  drawSprite(imgKey, P.x, P.y + bob, 52, P.flip, rot, blink ? 0.35 : 1);
 
   // 攻击弧光（画在小人之上）
   if (P.attackT > 0 && P.attackArc) {
@@ -758,10 +795,18 @@ function drawHUD() {
   // 技能提示（未解锁灰色）
   ctx.textAlign = "left";
   ctx.font = "13px KaiTi, serif";
-  ctx.fillStyle = P.realm >= SKILL_UNLOCK_REALM ? (P.mp >= 30 ? "#4f7a7b" : "rgba(79,122,123,0.4)") : "rgba(90,85,75,0.4)";
-  ctx.fillText(P.realm >= SKILL_UNLOCK_REALM ? "L 御剑诀（30灵力）" : "L 御剑诀（筑基解锁）", bx, H - 16);
+  ctx.fillStyle = window.Campaign || P.realm >= SKILL_UNLOCK_REALM ? (P.mp >= 30 ? "#4f7a7b" : "rgba(79,122,123,0.4)") : "rgba(90,85,75,0.4)";
+  ctx.fillText(window.Campaign ? `L ${window.Campaign.skillName()} · ${P.skillCd > 0 ? P.skillCd.toFixed(1) + "秒" : "30灵力"}` : P.realm >= SKILL_UNLOCK_REALM ? "L 御剑诀（30灵力）" : "L 御剑诀（筑基解锁）", bx, H - 16);
   ctx.fillStyle = P.dashCd <= 0 ? "#5a554b" : "rgba(90,85,75,0.35)";
   ctx.fillText("K 疾遁", bx + 190, H - 16);
+  const boss = enemies.find(e => e.type === "boss" && e.hp > 0);
+  if (boss) {
+    ctx.fillStyle = "rgba(242,236,223,0.92)"; ctx.fillRect(380, 12, 250, 48);
+    ctx.textAlign = "center"; ctx.font = "16px KaiTi, serif"; ctx.fillStyle = "#a33c2f";
+    ctx.fillText(boss.enraged ? "赤霄妖王 · 狂暴" : "赤霄妖王", 505, 32);
+    ctx.fillStyle = "#d6cbbb"; ctx.fillRect(390, 42, 230, 6);
+    ctx.fillStyle = "#a33c2f"; ctx.fillRect(390, 42, 230 * clamp(boss.hp / boss.hpMax, 0, 1), 6);
+  }
 
   // 中央提示
   if (toastMsg) {
@@ -781,7 +826,7 @@ function loop(t) {
   const dt = Math.min((t - lastT) / 1000, 0.05);
   lastT = t;
   if (G.state === "play" && !paused) update(dt);
-  if (G.state !== "start") draw();
+  if (G.state === "play" || G.state === "dead") draw();
   requestAnimationFrame(loop);
 }
 

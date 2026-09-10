@@ -1,96 +1,52 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>凡尘仙途 · 水墨修仙 ARPG</title>
-<style>
-  :root {
-    --paper: #f2ecdf; --ink: #2c2a26; --ink-light: #5a554b;
-    --cinnabar: #a33c2f; --azure: #4f7a7b; --gold: #9a7b2d;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; overflow: hidden; }
-  body {
-    font-family: "KaiTi", "STKaiti", "楷体", "Noto Serif SC", serif;
-    background: linear-gradient(180deg, #efe9da, #cfc3a8);
-    display: flex; align-items: center; justify-content: center;
-    color: var(--ink);
-  }
-  #wrap { position: relative; }
-  canvas {
-    display: block;
-    background: var(--paper);
-    border: 1px solid rgba(44,42,38,.45);
-    border-radius: 6px;
-    box-shadow: 0 6px 30px rgba(40,35,25,.35);
-    max-width: 98vw; max-height: 96vh;
-  }
-  .overlay {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: rgba(242,236,223,.88);
-    border-radius: 6px;
-    text-align: center;
-    z-index: 5;
-  }
-  .overlay.hidden { display: none; }
-  .overlay h1 { font-size: 52px; letter-spacing: 16px; text-indent: 16px; margin-bottom: 8px; }
-  .overlay h2 { font-size: 34px; letter-spacing: 8px; margin-bottom: 10px; }
-  .overlay p { font-size: 16px; line-height: 2; color: var(--ink-light); }
-  .overlay .hl { color: var(--cinnabar); font-weight: 700; }
-  .btn {
-    font-family: inherit; font-size: 18px; letter-spacing: 4px;
-    padding: 10px 34px; margin-top: 18px;
-    background: var(--ink); color: var(--paper);
-    border: none; border-radius: 4px; cursor: pointer;
-  }
-  .btn:hover { background: var(--cinnabar); }
-  .gender-row { display: flex; gap: 16px; margin-top: 14px; }
-  .gender-row .btn { margin-top: 0; background: transparent; color: var(--ink); border: 1px solid rgba(44,42,38,.5); }
-  .gender-row .btn.active, .gender-row .btn:hover { background: var(--ink); color: var(--paper); }
-  .keys { margin-top: 16px; font-size: 15px; color: var(--ink-light); line-height: 2.1; }
-  .keys b { display: inline-block; min-width: 88px; color: var(--ink); }
-  kbd {
-    font-family: inherit; padding: 1px 8px; border: 1px solid rgba(44,42,38,.45);
-    border-radius: 4px; background: rgba(255,255,255,.6); font-size: 14px;
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#254e48">
+  <title>凡尘仙途 · 八荒行记 1.1</title>
+  <link rel="stylesheet" href="rpg.css">
 </head>
 <body>
-<div id="wrap">
-  <canvas id="cv" width="960" height="600"></canvas>
-
-  <div id="start" class="overlay">
-    <h1>凡尘仙途</h1>
-    <p>水墨修仙 · 动作篇 —— 斩妖兽，凝修为，破境飞升</p>
-    <div class="gender-row">
-      <button id="pick-male" class="btn active">男 修</button>
-      <button id="pick-female" class="btn">女 修</button>
-    </div>
-    <div class="keys">
-      <b>移动</b><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 或方向键<br>
-      <b>攻击</b><kbd>J</kbd> 三连斩（第三段重击）<br>
-      <b>闪避</b><kbd>K</kbd> 疾遁（无敌帧）<br>
-      <b>剑气</b><kbd>L</kbd> 御剑诀（筑基后解锁，耗灵力）<br>
-      <b>暂停</b><kbd>P</kbd>
-    </div>
-    <button id="btn-start" class="btn">入 山 斩 妖</button>
-    <p style="margin-top:10px;font-size:13px">另有文字放置版：<a href="wenzi.html" style="color:var(--azure)">凡尘仙途·文字篇</a></p>
-  </div>
-
-  <div id="dead" class="overlay hidden">
-    <h2>身死道消</h2>
-    <p id="dead-stats"></p>
-    <p style="font-size:14px">真灵不灭，来世传承犹在（攻击永久小幅提升）</p>
-    <button id="btn-retry" class="btn">重 入 轮 回</button>
-  </div>
-
-  <div id="pause" class="overlay hidden">
-    <h2>暂 停</h2>
-    <p>按 <kbd>P</kbd> 继续修行</p>
-  </div>
-</div>
-<script src="arpg.js"></script>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="seal">仙</span><span>凡尘仙途<small>八 荒 行 记</small></span></a>
+    <nav aria-label="主导航"><button class="nav active" data-view="world">山河游历</button><button class="nav" data-view="character">人物功法</button><button class="nav" data-view="bag">行囊法宝</button><button class="nav" data-view="sect">宗门事务</button></nav>
+    <div class="header-meta"><span id="calendar"></span><span id="save-state">● 已存档</span><button class="icon-button" data-action="help" aria-label="玩法指南">?</button></div>
+  </header>
+  <main class="layout">
+    <aside class="character panel">
+      <div class="panel-eyebrow">吾 辈 修 士 <span>道心长存</span></div>
+      <div class="portrait"><img id="portrait" src="assets/portrait_male.png" alt="修士画像"><span class="portrait-seal">问道</span></div>
+      <button class="name-button" data-view="character"><h1 id="hero-name">无名散修</h1><span>查看道身 ↗</span></button>
+      <div class="realm" id="realm"></div><p class="muted center" id="path-label"></p>
+      <div id="meters"></div><div class="stats" id="stats"></div>
+      <button class="primary full" data-action="cultivate">☯ 闭关修炼 <small>一月 · 修为 +35%</small></button>
+      <button class="secondary full" data-action="breakthrough" id="break-button">尝试突破</button>
+      <div class="side-note">山中无甲子，寒尽不知年。</div>
+    </aside>
+    <section class="world-column">
+      <div class="section-heading"><div><span class="eyebrow">THE EIGHT WILDS</span><h2>一念入仙途，万里赴山河<span class="red-dot">卷一</span></h2></div><span class="weather">☀ 灵风和畅 · 宜出行</span></div>
+      <section class="map" aria-label="永宁州探索地图">
+        <div class="map-title"><span>人间初境</span><h3>永宁州</h3><p>青山不问来时路 · 白云自有归去处</p></div>
+        <svg class="map-routes" viewBox="0 0 900 540" preserveAspectRatio="none" aria-hidden="true"><path d="M162 367 Q235 308 315 302 T441 194 Q558 125 657 140 M315 302 Q454 431 558 389 T747 313 M441 194 Q432 317 558 389"/></svg>
+        <div id="map-nodes"></div>
+        <div class="map-legend"><span>◇ 城镇 / 宗门</span><span>⚔ 妖兽领地</span><span>✧ 奇遇 / 秘境</span></div>
+        <div class="compass" aria-hidden="true">北<br>✥<br><small>南</small></div>
+      </section>
+      <section class="destination panel" id="destination"></section>
+      <section class="journal panel"><div class="panel-heading"><h3>仙途见闻</h3><span>每一步，皆是因果</span></div><div id="journal" role="log" aria-live="polite"></div></section>
+    </section>
+    <aside class="right-column">
+      <section class="panel quest-panel"><div class="panel-heading"><h3>问道之路</h3><span class="tag">主线</span></div><div id="main-quest"></div></section>
+      <section class="panel"><div class="panel-heading"><h3>宗门委托</h3><span>青云宗</span></div><div id="commission"></div></section>
+      <section class="panel rumor"><span class="eyebrow">山 海 传 闻</span><h3>山雨欲来</h3><p>落日谷深处妖气渐盛。传闻赤霄妖王守着一株千年灵草，亦守着散修们的筑基机缘。</p><div class="rumor-bottom">练气九层 · 推荐挑战 <span>⚔</span></div></section>
+      <button class="rest-button" data-action="rest">♧ 洞府调息 <span>恢复气血与灵力 · 一月</span></button>
+      <div class="version">凡尘仙途 · 山河版本 1.1<br><a href="arena.html">无尽试炼</a><span> / </span><a href="wenzi.html">旧版文字篇</a></div>
+    </aside>
+  </main>
+  <footer class="footer"><span>天行有常，道在脚下。</span><span>点击地图地点探索 · 战斗 WASD 移动 / J 连斩 / K 闪避 / L 绝技</span><button data-action="help">修行指引 ↗</button></footer>
+  <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-heading"><span class="eyebrow">凡 尘 仙 途</span><button id="close-modal" class="icon-button" aria-label="关闭">×</button></div><div id="modal-content"></div></dialog>
+  <div id="battle" class="hidden"><div class="battle-heading"><div><span class="eyebrow">斩 妖 除 魔</span><h2 id="battle-title"></h2></div><div><button id="battle-pause" class="secondary">暂停 P</button><button id="retreat" class="secondary">撤离战场</button></div></div><div id="wrap"><canvas id="cv" width="960" height="600" aria-label="实时战斗区域"></canvas><div id="pause" class="overlay hidden"><h2>心静如水</h2><p>战斗已暂停</p><button id="resume" class="primary">继续战斗 · P</button></div><div id="start" class="hidden"><button id="pick-male"></button><button id="pick-female"></button><button id="btn-start"></button></div><div id="dead" class="hidden"><p id="dead-stats"></p><button id="btn-retry"></button></div></div><div class="battle-controls"><span>WASD 移动 · J 三连斩 · K 无敌闪避 · L 流派绝技</span><button id="heal" class="secondary">回春丹 H</button></div><div class="touch-controls" aria-label="触屏战斗操作"><div><button data-key="w" aria-label="向上">↑</button><br><button data-key="a" aria-label="向左">←</button><button data-key="s" aria-label="向下">↓</button><button data-key="d" aria-label="向右">→</button></div><div><button data-key="j">斩</button><button data-key="k">闪</button><button data-key="l">诀</button></div></div></div>
+  <script src="arpg.js"></script><script src="rpg.js"></script>
 </body>
 </html>
