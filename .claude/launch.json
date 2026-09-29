@@ -4,7 +4,7 @@
     {
       "name": "xiuxian",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8199"],
+      "runtimeArgs": ["tools/serve.py", "8199"],
       "port": 8199
     }
   ]

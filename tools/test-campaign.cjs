@@ -19,7 +19,7 @@ const KEY = 'xiuxian_campaign_v2';
   const visit = async id => { await close(); await page.locator(`[data-place="${id}"]`).click(); await action('travel'); };
   const seed = async changes => { await page.evaluate(({ key, changes }) => { const s = JSON.parse(localStorage.getItem(key)); Object.assign(s, changes); localStorage.setItem(key, JSON.stringify(s)); }, { key: KEY, changes }); await page.reload(); };
   try {
-    await page.goto('http://127.0.0.1:8199');
+    await page.goto('http://127.0.0.1:8199/legacy_v1.html');
     await page.waitForFunction(() => document.querySelectorAll('.map-node').length === 6);
     await page.evaluate(() => Promise.all([...document.images].map(i => i.decode().catch(() => {}))));
     fs.mkdirSync(path.join(__dirname, '../docs/screenshots'), { recursive: true });
