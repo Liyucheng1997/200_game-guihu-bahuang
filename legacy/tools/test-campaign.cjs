@@ -1,5 +1,5 @@
 /* Run: node tools/test-campaign.cjs <path-to-playwright> <chromium-executable>
-   Start python -m http.server 8199 first. Browser storage is isolated. */
+   Start python -m http.server 18317 first. Browser storage is isolated. */
 const { chromium } = require(process.argv[2] || 'playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -19,7 +19,7 @@ const KEY = 'xiuxian_campaign_v2';
   const visit = async id => { await close(); await page.locator(`[data-place="${id}"]`).click(); await action('travel'); };
   const seed = async changes => { await page.evaluate(({ key, changes }) => { const s = JSON.parse(localStorage.getItem(key)); Object.assign(s, changes); localStorage.setItem(key, JSON.stringify(s)); }, { key: KEY, changes }); await page.reload(); };
   try {
-    await page.goto('http://127.0.0.1:8199/legacy_v1.html');
+    await page.goto('http://127.0.0.1:18317/legacy/legacy_v1.html');
     await page.waitForFunction(() => document.querySelectorAll('.map-node').length === 6);
     await page.evaluate(() => Promise.all([...document.images].map(i => i.decode().catch(() => {}))));
     fs.mkdirSync(path.join(__dirname, '../docs/screenshots'), { recursive: true });
@@ -180,9 +180,9 @@ const KEY = 'xiuxian_campaign_v2';
     await choose(4); assert.equal((await state()).hp, 120); await close();
     console.log('PASS: repeatable commission accounting, techniques, sect exchange, alchemy, herb sale and rest');
 
-    await page.goto('http://127.0.0.1:8199/arena.html'); await page.locator('#btn-start').click();
+    await page.goto('http://127.0.0.1:18317/arena.html'); await page.locator('#btn-start').click();
     await page.waitForFunction(() => G.state === 'play');
-    await page.goto('http://127.0.0.1:8199/wenzi.html');
+    await page.goto('http://127.0.0.1:18317/wenzi.html');
     assert(await page.locator('#creation').isVisible());
     assert.deepEqual(errors, []);
     console.log('PASS: legacy entries and zero browser runtime/network errors');

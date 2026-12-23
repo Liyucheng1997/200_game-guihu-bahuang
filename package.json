@@ -1,0 +1,16 @@
+{
+  "name": "yijian-feisheng",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "一剑飞升 —— 青绿山水 3D 割草修仙",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2022 --outfile=dist/game.js",
+    "watch": "esbuild src/main.js --bundle --sourcemap=inline --format=iife --target=es2022 --outfile=dist/game.js --watch=forever",
+    "dev": "npm run build && python tools/serve.py 18317"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

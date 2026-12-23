@@ -1,4 +1,5 @@
-docs/codex_result*.txt
+node_modules/
 .claude/scheduled_tasks.lock
 __pycache__/
 *.pyc
+legacy/docs/codex_result*.txt
